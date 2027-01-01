@@ -1,75 +1,16 @@
-# KIPiA Tools
+# KIPiA Tools 2.0
 
-Бесплатный веб-набор практических инструментов для специалистов КИПиА.
+A lightweight, responsive browser toolkit for instrumentation and automation professionals.
 
-**Текущая версия:** `0.1.0`  
-**Статус:** MVP / ранняя разработка  
-**Язык интерфейса:** русский
+## Included tools
+- 4–20 mA linear signal converter (current ↔ engineering value)
+- Pressure unit converter (bar, MPa, kPa, PSI, kgf/cm²)
+- Russian and English interface
 
-## Возможности v0.1.0
+## Deployment
+This is a static site. GitHub Pages serves `index.html` from the repository root.
 
-- Пересчёт аналогового сигнала 4–20 мА в физическую величину.
-- Обратный расчёт физической величины в ток 4–20 мА.
-- Настраиваемые нижний и верхний пределы шкалы (LRV / URV).
-- Отображение процента шкалы и предупреждение о выходе за диапазон.
-- Работа в браузере без установки и без сервера.
+The app intentionally does not register a service worker. It unregisters the previous KIPiA Tools worker and clears its old cache on startup to prevent stale app-shell responses.
 
-## Запуск локально
-
-1. Скачайте или клонируйте репозиторий.
-2. Откройте файл `index.html` в современном браузере.
-
-```bash
-git clone https://github.com/YOUR-USERNAME/kipia-tools.git
-cd kipia-tools
-```
-
-Откройте `index.html` двойным нажатием.
-
-## Публикация через GitHub Pages
-
-1. Создайте на GitHub публичный репозиторий `kipia-tools`.
-2. Загрузите в него `index.html`, `README.md` и `LICENSE`.
-3. Откройте **Settings → Pages**.
-4. В разделе **Build and deployment** выберите **Deploy from a branch**.
-5. Выберите ветку `main` и папку `/ (root)`, затем нажмите **Save**.
-6. После публикации сайт будет доступен по адресу `https://YOUR-USERNAME.github.io/kipia-tools/`.
-
-## Формула
-
-Для линейного преобразования 4–20 мА:
-
-`X = LRV + (I - 4) / 16 * (URV - LRV)`
-
-Обратная формула:
-
-`I = 4 + (X - LRV) / (URV - LRV) * 16`
-
-Где:
-- `I` — ток, мА;
-- `X` — физическая величина;
-- `LRV` — нижний предел диапазона;
-- `URV` — верхний предел диапазона.
-
-## План развития
-
-- [ ] Добавить конвертер единиц давления.
-- [ ] Добавить расчёт погрешности измерений.
-- [ ] Добавить конвертер температуры.
-- [ ] Добавить сохранение и печать расчётов.
-- [ ] Добавить автоматические тесты расчётных функций.
-- [ ] Подготовить английскую локализацию.
-
-## Вклад в проект
-
-Сообщения об ошибках и предложения по улучшению можно оставлять в Issues. Изменения предлагается оформлять через Pull Requests.
-
-Пожалуйста, прикладывайте к сообщениям пример входных данных и ожидаемый результат.
-
-## Предупреждение
-
-Инструмент предназначен для справочных расчётов и обучения. Не используйте его как единственное основание для настройки защит, аварийной автоматики или принятия решений по безопасности технологического процесса. Проверяйте расчёты по документации конкретного оборудования.
-
-## Лицензия
-
-Проект распространяется по лицензии MIT. См. файл `LICENSE`.
+## Privacy
+Calculations run locally in the browser. No entered values are sent to a server.
