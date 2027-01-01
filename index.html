@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Бесплатные инструменты для специалистов КИПиА. Калькулятор аналогового сигнала 4–20 мА.">
-  <meta name="theme-color" content="#101827">
+  <meta name="theme-color" content="#0b1220">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="KIPiA Tools">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/icon.svg">
+  <link rel="apple-touch-icon" href="./icons/icon.svg">
   <title>KIPiA Tools — инструменты КИПиА</title>
   <style>
     :root {
@@ -83,7 +89,7 @@
   <main class="wrap">
     <header>
       <div class="brand"><div class="logo">K</div><span>KIPiA Tools</span></div>
-      <div style="display:flex;align-items:center;gap:10px"><button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language">EN</button><span class="version">v0.1.1 · MVP</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language">EN</button><span class="version">v0.2.0 · PWA</span></div>
     </header>
 
     <section class="hero">
@@ -443,6 +449,16 @@ calculatePressure();
   textObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
   applyLanguage();
 })();
+</script>
+
+<script>
+if ("serviceWorker" in navigator && location.protocol === "https:") {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js").catch(error => {
+      console.warn("KIPiA Tools offline support could not be enabled:", error);
+    });
+  });
+}
 </script>
 
 </body>
