@@ -136,6 +136,50 @@
       <p class="note">Важно: расчёт предполагает линейную характеристику преобразователя и диапазон 4–20 мА. Для практических измерений учитывайте паспорт прибора, схему подключения и заданные параметры канала.</p>
     </section>
 
+<section class="card" style="margin-top:24px">
+  <div class="card-head">
+    <div>
+      <h2>Конвертер давления</h2>
+      <div class="sub">Перевод единиц измерения давления</div>
+    </div>
+    <span class="pill">КИПиА</span>
+  </div>
+
+  <div class="field">
+    <label for="pressure-value">Значение</label>
+    <input id="pressure-value" type="number" step="any" value="1">
+  </div>
+
+  <div class="grid" style="margin-top:16px">
+    <div class="field">
+      <label for="pressure-from">Из единицы</label>
+      <select id="pressure-from">
+        <option value="bar">бар</option>
+        <option value="mpa">МПа</option>
+        <option value="kpa">кПа</option>
+        <option value="psi">PSI</option>
+        <option value="kgf">кгс/см²</option>
+      </select>
+    </div>
+
+    <div class="field">
+      <label for="pressure-to">В единицу</label>
+      <select id="pressure-to">
+        <option value="mpa">МПа</option>
+        <option value="bar">бар</option>
+        <option value="kpa">кПа</option>
+        <option value="psi">PSI</option>
+        <option value="kgf">кгс/см²</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="result">
+    <div class="result-label">Результат пересчёта</div>
+    <div class="big" id="pressure-result">0,1 МПа</div>
+  </div>
+</section>
+
     <footer>© 2027 KIPiA Tools · Open Source project · Расчёты носят справочный характер.</footer>
   </main>
 
@@ -210,6 +254,57 @@
   });
   ["low","high","current","value","unit"].forEach(id => $(id).addEventListener("input", calculate));
   calculate();
+  
+const pressureFactors = {
+  bar: 1,
+  mpa: 10,
+  kpa: 0.01,
+  psi: 0.0689475729,
+  kgf: 0.980665
+};
+
+const pressureNames = {
+  bar: "бар",
+  mpa: "МПа",
+  kpa: "кПа",
+  psi: "PSI",
+  kgf: "кгс/см²"
+};
+
+function calculatePressure() {
+  const input = document.getElementById("pressure-value");
+  const from = document.getElementById("pressure-from").value;
+  const to = document.getElementById("pressure-to").value;
+  const result = document.getElementById("pressure-result");
+
+  const raw = input.value.trim();
+
+  if (raw === "" || !Number.isFinite(Number(raw))) {
+    result.textContent = "Введите значение";
+    return;
+  }
+
+  const value = Number(raw);
+  const converted =
+    value * pressureFactors[from] / pressureFactors[to];
+
+  result.textContent =
+    converted.toLocaleString("ru-RU", {
+      maximumFractionDigits: 6
+    }) + " " + pressureNames[to];
+}
+
+document.getElementById("pressure-value")
+  .addEventListener("input", calculatePressure);
+
+document.getElementById("pressure-from")
+  .addEventListener("change", calculatePressure);
+
+document.getElementById("pressure-to")
+  .addEventListener("change", calculatePressure);
+
+calculatePressure();
+
 })();
 </script>
 </body>
