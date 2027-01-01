@@ -191,7 +191,7 @@
       function show(view){
         document.querySelectorAll(".view").forEach(function(el){el.classList.toggle("hidden",el.id!=="view-"+view);});
         document.querySelectorAll(".nav-btn").forEach(function(el){el.classList.toggle("active",el.dataset.view===view);});
-        window.scrollTo({top:0,behavior:"instant"});
+        window.scrollTo(0,0);
       }
       document.querySelectorAll("[data-view]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.dataset.view);});});
       document.querySelectorAll("[data-open]").forEach(function(btn){btn.addEventListener("click",function(){show("tools");var target=btn.dataset.open==="ma"?"ma-panel":"pressure-panel";$(target).scrollIntoView({behavior:"smooth",block:"start"});});});
@@ -251,7 +251,7 @@
       function calculatePressure(){
         var raw=$("pressure-value").value.trim(),from=$("pressure-from").value,to=$("pressure-to").value;
         if(raw===""||!Number.isFinite(Number(raw))){$("pressure-result").textContent=lang==="ru"?"Введите значение":"Enter a value";return;}
-        $("pressure-result").textContent=fmt(Number(raw)*factors[from]/factors[to],6)+" "+(to==="kgf"?"kgf/cm²":to.toUpperCase()==="PSI"?"PSI":to.toUpperCase());
+        $("pressure-result").textContent=fmt(Number(raw)*factors[from]/factors[to],6)+" "+(to==="kgf"?"kgf/cm²":to==="mpa"?"MPa":to==="kpa"?"kPa":to==="psi"?"PSI":"bar");
       }
       ["pressure-value","pressure-from","pressure-to"].forEach(function(id){$(id).addEventListener("input",calculatePressure);$(id).addEventListener("change",calculatePressure);});
       calculateMA();calculatePressure();
