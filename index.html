@@ -74,6 +74,11 @@
     .bottom-nav a { display:flex; flex:1; align-items:center; justify-content:center; gap:7px; min-height:46px; border-radius:12px; color:var(--muted); text-decoration:none; font-size:13px; font-weight:700; }
     .bottom-nav a[aria-current="page"] { color:#071916; background:var(--accent); }
     .bottom-nav .nav-icon { font-size:17px; line-height:1; }
+    .pull-refresh { position:fixed; z-index:30; top:max(12px,env(safe-area-inset-top)); left:50%; transform:translate(-50%,-150%); opacity:0; pointer-events:none; display:flex; align-items:center; gap:9px; padding:10px 15px; border:1px solid #40516a; border-radius:99px; background:rgba(12,22,37,.96); color:var(--text); box-shadow:0 8px 28px #0006; font-size:13px; font-weight:700; transition:transform .16s ease,opacity .16s ease; }
+    .pull-refresh.visible { transform:translate(-50%,0); opacity:1; }
+    .pull-refresh .refresh-spinner { width:15px; height:15px; border:2px solid #52677e; border-top-color:var(--accent); border-radius:50%; }
+    .pull-refresh.loading .refresh-spinner { animation:refresh-spin .7s linear infinite; }
+    @keyframes refresh-spin { to { transform:rotate(360deg); } }
     section[id],footer[id] { scroll-margin-top:18px; }
     @media (max-width:640px) {
       .wrap{padding-top:22px;padding-bottom:110px}
@@ -106,7 +111,7 @@
   <main class="wrap" id="top">
     <header>
       <div class="brand"><div class="logo">K</div><span>KIPiA Tools</span></div>
-      <div style="display:flex;align-items:center;gap:10px"><button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language">EN</button><span class="version">v0.2.1 · PWA</span></div>
+      <div style="display:flex;align-items:center;gap:10px"><button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language">EN</button><span class="version">v0.2.2 · PWA</span></div>
     </header>
 
     <section class="hero">
@@ -240,6 +245,8 @@
 
     <footer id="about">© 2027 KIPiA Tools · Open Source project · Расчёты носят справочный характер.</footer>
   </main>
+
+  <div class="pull-refresh" id="pull-refresh" role="status" aria-live="polite"><span class="refresh-spinner"></span><span id="pull-refresh-label">Потяните вниз для обновления</span></div>
 
   <nav class="bottom-nav" aria-label="Основная навигация">
     <a href="#top" id="nav-home" aria-current="page"><span class="nav-icon">⌂</span><span>Главная</span></a>
@@ -529,5 +536,47 @@ if ("serviceWorker" in navigator && location.protocol === "https:") {
 }
 </script>
 
+<script>
+(() => {
+  const indicator = document.getElementById("pull-refresh");
+  const label = document.getElementById("pull-refresh-label");
+  const messages = {
+    ru:{pull:"Потяните вниз для обновления",release:"Отпустите, чтобы обновить",loading:"Обновление…"},
+    en:{pull:"Pull down to refresh",release:"Release to refresh",loading:"Refreshing…"}
+  };
+  const msg = () => messages[document.documentElement.lang === "en" ? "en" : "ru"];
+  let startY=0,distance=0,tracking=false,refreshing=false;
+  const threshold=76;
+  document.addEventListener("touchstart",event=>{
+    if(refreshing || window.scrollY>0 || event.touches.length!==1) return;
+    if(event.target.closest("input,textarea,select,button,[contenteditable=true]")) return;
+    startY=event.touches[0].clientY; distance=0; tracking=true;
+  },{passive:true});
+  document.addEventListener("touchmove",event=>{
+    if(!tracking || refreshing || event.touches.length!==1) return;
+    if(window.scrollY>0){tracking=false;indicator.classList.remove("visible");return;}
+    distance=Math.max(0,event.touches[0].clientY-startY);
+    if(distance>8){
+      event.preventDefault();
+      indicator.classList.add("visible");
+      label.textContent=distance>=threshold?msg().release:msg().pull;
+    }
+  },{passive:false});
+  document.addEventListener("touchend",()=>{
+    if(!tracking)return;
+    tracking=false;
+    if(distance>=threshold && !refreshing){
+      refreshing=true;
+      indicator.classList.add("visible","loading");
+      label.textContent=msg().loading;
+      window.setTimeout(()=>window.location.reload(),180);
+    }else indicator.classList.remove("visible");
+    distance=0;
+  },{passive:true});
+  document.addEventListener("touchcancel",()=>{
+    tracking=false; distance=0; indicator.classList.remove("visible");
+  },{passive:true});
+})();
+</script>
 </body>
 </html>
