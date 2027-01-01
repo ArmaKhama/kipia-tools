@@ -74,7 +74,7 @@
     .category-chip.active{background:var(--accent2);border-color:var(--accent);color:#b9f1e7}
     .empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
     .footer{text-align:center;color:#72869d;font-size:12px;padding:28px 0 4px}
-    @media(max-width:620px){.shell{width:min(100% - 28px,920px);padding-top:12px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:88px;padding:14px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding-top:4px}header{padding-bottom:22px}.version{display:none}.panel{margin-top:16px}}
+    @media(max-width:620px){.shell{width:min(100% - 28px,920px);padding-top:12px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:88px;padding:14px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding-top:4px}header{padding-bottom:22px}.version{display:inline-flex;align-items:center;font-size:12px;padding:8px 10px;white-space:nowrap}.panel{margin-top:16px}}
     @media(min-width:760px){.hero{padding-top:24px;padding-bottom:38px}.tool-grid{gap:18px}}
   </style>
   <script>
@@ -97,7 +97,7 @@
   <div class="shell">
     <header>
       <div class="brand"><div class="brand-mark" aria-hidden="true">K</div><span>KIPiA Tools</span></div>
-      <div class="head-actions"><span class="version">v2.0 · Web app</span><button class="lang" id="language" type="button" aria-label="Switch language">EN</button></div>
+      <div class="head-actions"><span class="version" aria-label="App version">v2.2</span><button class="lang" id="language" type="button" aria-label="Switch language">EN</button></div>
     </header>
 
     <main>
@@ -178,7 +178,7 @@
       <section id="view-about" class="view hidden">
         <h2 class="section-title" data-ru="О проекте" data-en="About">О проекте</h2>
         <div class="panel">
-          <h2>KIPiA Tools 2.0</h2>
+          <h2>KIPiA Tools 2.2</h2>
           <p class="sub" data-ru="Небольшой независимый набор инструментов для повседневной работы с контрольно-измерительными приборами и автоматикой." data-en="A small independent toolkit for everyday instrumentation and automation work.">Небольшой независимый набор инструментов для повседневной работы с контрольно-измерительными приборами и автоматикой.</p>
           <ul class="about-list">
             <li data-ru="Работает на iPhone, Android и компьютерах." data-en="Works on iPhone, Android and desktop.">Работает на iPhone, Android и компьютерах.</li>
@@ -189,7 +189,7 @@
         </div>
       </section>
     </main>
-    <div class="footer">KIPiA Tools · v2.0 · <span data-ru="Практические инструменты КИПиА" data-en="Practical instrumentation tools">Практические инструменты КИПиА</span></div>
+    <div class="footer">KIPiA Tools · v2.2 · <span data-ru="Практические инструменты КИПиА" data-en="Practical instrumentation tools">Практические инструменты КИПиА</span></div>
   </div>
 
   <nav class="bottom-nav" aria-label="Main navigation">
