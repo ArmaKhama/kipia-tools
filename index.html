@@ -24,6 +24,7 @@
     .brand { display:flex; align-items:center; gap:12px; font-weight:750; letter-spacing:.2px; }
     .logo { display:grid; place-items:center; width:42px; height:42px; border-radius:13px; background:linear-gradient(145deg,var(--accent),#246a76); color:#07151b; font-weight:900; }
     .version { color:var(--muted); font-size:13px; border:1px solid var(--line); padding:5px 10px; border-radius:99px; }
+    .language-toggle { color:var(--text); background:#26364b; border:1px solid #3b506a; padding:8px 12px; border-radius:10px; min-width:58px; }
     .hero { margin-bottom:26px; }
     .eyebrow { color:var(--accent); text-transform:uppercase; font-size:12px; letter-spacing:1.6px; font-weight:800; }
     h1 { font-size:clamp(32px,6vw,48px); line-height:1.08; margin:9px 0 12px; letter-spacing:-1.5px; }
@@ -62,7 +63,7 @@
   <main class="wrap">
     <header>
       <div class="brand"><div class="logo">K</div><span>KIPiA Tools</span></div>
-      <span class="version">v0.1.0 · MVP</span>
+      <div style="display:flex;align-items:center;gap:10px"><button class="language-toggle" id="language-toggle" type="button" aria-label="Switch language">EN</button><span class="version">v0.1.0 · MVP</span></div>
     </header>
 
     <section class="hero">
@@ -307,5 +308,105 @@ calculatePressure();
 
 })();
 </script>
+
+<script>
+(() => {
+  const translations = {
+    "Практические инструменты":"Practical tools",
+    "КИПиА — проще":"Instrumentation & Control — made simpler",
+    "в повседневной работе.":"for everyday work.",
+    "Небольшой бесплатный набор расчётных инструментов для специалистов контрольно-измерительных приборов и автоматики. Начинаем с аналогового сигнала 4–20 мА.":"A free collection of calculation tools for instrumentation, control and automation professionals. Starting with the 4–20 mA analog signal.",
+    "Преобразование 4–20 мА":"4–20 mA Converter",
+    "Пересчёт измеренного тока в физическую величину и обратно.":"Convert measured current to an engineering value and vice versa.",
+    "Линейная шкала":"Linear scale",
+    "Направление расчёта":"Calculation direction",
+    "мА → физическая величина":"mA → engineering value",
+    "Физическая величина → мА":"Engineering value → mA",
+    "Единица измерения":"Unit of measurement",
+    "Нижний предел (LRV)":"Lower Range Value (LRV)",
+    "Верхний предел (URV)":"Upper Range Value (URV)",
+    "Измеренный ток, мА":"Measured current, mA",
+    "Стандартный диапазон: 4–20 мА":"Standard range: 4–20 mA",
+    "Физическая величина":"Engineering value",
+    "Рассчитать":"Calculate",
+    "Сбросить":"Reset",
+    "Результат измерения":"Measurement result",
+    "Формула пересчёта:":"Conversion formula:",
+    "где I — ток в мА, LRV — нижний предел, URV — верхний предел.":"where I is current in mA, LRV is the lower range value, and URV is the upper range value.",
+    "Важно: расчёт предполагает линейную характеристику преобразователя и диапазон 4–20 мА. Для практических измерений учитывайте паспорт прибора, схему подключения и заданные параметры канала.":"Note: this calculation assumes a linear transmitter characteristic and a 4–20 mA range. For actual measurements, follow the instrument datasheet, wiring diagram and configured channel parameters.",
+    "Конвертер давления":"Pressure converter",
+    "Перевод единиц измерения давления":"Convert pressure units",
+    "Значение":"Value",
+    "Из единицы":"From unit",
+    "В единицу":"To unit",
+    "Результат пересчёта":"Conversion result",
+    "Введите числовые нижний и верхний пределы.":"Enter numeric lower and upper range values.",
+    "Верхний предел должен быть больше нижнего.":"The upper range value must be greater than the lower value.",
+    "Введите измеренный ток в мА.":"Enter the measured current in mA.",
+    "Ток ниже 4 мА: проверьте цепь и состояние датчика.":"Current is below 4 mA: check the loop and sensor condition.",
+    "Ток выше 20 мА: проверьте сигнал и настройки.":"Current is above 20 mA: check the signal and configuration.",
+    "Ток находится в пределах стандартного диапазона 4–20 мА.":"Current is within the standard 4–20 mA range.",
+    "Введите физическую величину.":"Enter an engineering value.",
+    "Расчётный ток":"Calculated current",
+    "Значение вне заданного диапазона шкалы.":"Value is outside the configured range.",
+    "Значение находится в пределах заданного диапазона.":"Value is within the configured range.",
+    "Проверьте ввод":"Check input",
+    "Введите значение":"Enter a value",
+    "бар":"bar",
+    "кгс/см²":"kgf/cm²",
+    "ед.":"unit"
+  };
+  const reverse = Object.fromEntries(Object.entries(translations).map(([ru,en]) => [en,ru]));
+  let lang = localStorage.getItem("kipia-tools-language") === "en" ? "en" : "ru";
+  const toggle = document.getElementById("language-toggle");
+
+  function translateNode(node) {
+    const original = node.nodeValue;
+    const trimmed = original.trim();
+    if (!trimmed) return;
+    let value = lang === "en" ? translations[trimmed] : reverse[trimmed];
+    if (value) node.nodeValue = original.replace(trimmed,value);
+    else if (trimmed.includes("% шкалы") && lang === "en")
+      node.nodeValue = original.replace(trimmed,trimmed.replace("% шкалы","% of span"));
+    else if (trimmed.includes("% of span") && lang === "ru")
+      node.nodeValue = original.replace(trimmed,trimmed.replace("% of span","% шкалы"));
+  }
+  function applyLanguage() {
+    document.documentElement.lang = lang;
+    document.title = lang === "en" ? "KIPiA Tools — instrumentation tools" : "KIPiA Tools — инструменты КИПиА";
+    const meta = document.querySelector('meta[name="description"]');
+    meta.content = lang === "en"
+      ? "Free tools for instrumentation, control and automation professionals. 4–20 mA analog signal calculator."
+      : "Бесплатные инструменты для специалистов КИПиА. Калькулятор аналогового сигнала 4–20 мА.";
+    const walker = document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);
+    const nodes = [];
+    while (walker.nextNode()) nodes.push(walker.currentNode);
+    nodes.forEach(translateNode);
+    document.querySelectorAll("[aria-label]").forEach(el => {
+      const label = el.getAttribute("aria-label");
+      if (lang === "en" && translations[label]) el.setAttribute("aria-label",translations[label]);
+      if (lang === "ru" && reverse[label]) el.setAttribute("aria-label",reverse[label]);
+    });
+    toggle.textContent = lang === "en" ? "RU" : "EN";
+    toggle.setAttribute("aria-label",lang === "en" ? "Переключить язык" : "Switch language");
+    const unit = document.getElementById("unit");
+    if (unit.value === "бар" || unit.value === "bar") unit.value = lang === "en" ? "bar" : "бар";
+    ["pressure-from","pressure-to"].forEach(id => {
+      const select = document.getElementById(id);
+      select.querySelector('[value="bar"]').textContent = lang === "en" ? "bar" : "бар";
+      select.querySelector('[value="kgf"]').textContent = lang === "en" ? "kgf/cm²" : "кгс/см²";
+    });
+    document.getElementById("current").dispatchEvent(new Event("input",{bubbles:true}));
+    document.getElementById("pressure-value").dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  toggle.addEventListener("click",() => {
+    lang = lang === "ru" ? "en" : "ru";
+    localStorage.setItem("kipia-tools-language",lang);
+    applyLanguage();
+  });
+  applyLanguage();
+})();
+</script>
+
 </body>
 </html>
