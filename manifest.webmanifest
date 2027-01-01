@@ -1,0 +1,33 @@
+{
+  "id": "./",
+  "name": "KIPiA Tools",
+  "short_name": "KIPiA",
+  "description": "Tools for instrumentation, control and automation professionals.",
+  "lang": "en",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "4–20 mA Converter",
+      "short_name": "4–20 mA",
+      "url": "./#calc-title"
+    },
+    {
+      "name": "Pressure Converter",
+      "short_name": "Pressure",
+      "url": "./#pressure-value"
+    }
+  ]
+}
