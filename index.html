@@ -57,10 +57,22 @@
     .formula{margin-top:18px;padding:14px;border-radius:14px;background:#0e1928;color:#b9c9d9;font-size:13px}
     .hidden{display:none!important}
     .about-list{color:var(--muted);padding-left:20px}
-    .bottom-nav{position:fixed;z-index:10;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 28px),760px);display:grid;grid-template-columns:repeat(3,1fr);gap:5px;padding:7px;border:1px solid #3a4d66;border-radius:23px;background:#0d1726f2;box-shadow:0 12px 42px #0008;backdrop-filter:blur(16px)}
+    .bottom-nav{position:fixed;z-index:10;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(calc(100% - 28px),760px);display:grid;grid-template-columns:repeat(4,1fr);gap:5px;padding:7px;border:1px solid #3a4d66;border-radius:23px;background:#0d1726f2;box-shadow:0 12px 42px #0008;backdrop-filter:blur(16px)}
     .nav-btn{border:0;border-radius:16px;background:transparent;color:var(--muted);padding:10px 5px;min-height:64px;font-weight:750}
     .nav-btn span{display:block;font-size:12px;margin-top:2px}
     .nav-btn.active{background:var(--accent);color:#09282a}
+    .search-wrap{position:relative;margin:16px 0}
+    .search-wrap input{padding-left:46px;font-size:16px}
+    .search-wrap .search-icon{position:absolute;left:16px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+    .handbook-results{display:grid;gap:10px;margin-top:16px}
+    .article{border:1px solid var(--line);border-radius:16px;background:#101c2c;padding:16px}
+    .article h3{margin:0 0 6px;font-size:17px}
+    .article p{margin:0;color:var(--muted);font-size:14px}
+    .article .tags{margin-top:10px;color:var(--accent);font-size:12px}
+    .category-row{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+    .category-chip{border:1px solid var(--line);border-radius:999px;background:#101b2b;color:var(--muted);padding:8px 12px;font-size:13px}
+    .category-chip.active{background:var(--accent2);border-color:var(--accent);color:#b9f1e7}
+    .empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
     .footer{text-align:center;color:#72869d;font-size:12px;padding:28px 0 4px}
     @media(max-width:620px){.shell{width:min(100% - 28px,920px);padding-top:12px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:88px;padding:14px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding-top:4px}header{padding-bottom:22px}.version{display:none}.panel{margin-top:16px}}
     @media(min-width:760px){.hero{padding-top:24px;padding-bottom:38px}.tool-grid{gap:18px}}
@@ -147,6 +159,22 @@
         </section>
       </section>
 
+      <section id="view-handbook" class="view hidden">
+        <h2 class="section-title" data-ru="Справочник прибориста" data-en="Instrument technician handbook">Справочник прибориста</h2>
+        <p class="sub" data-ru="Поиск по названиям, терминам и содержимому технических статей." data-en="Search titles, terms and the full text of technical articles.">Поиск по названиям, терминам и содержимому технических статей.</p>
+        <div class="search-wrap"><span class="search-icon">⌕</span><input id="handbook-search" type="search" placeholder="Например: Druck DPI 615, 4–20 мА, HART..." data-placeholder-ru="Например: Druck DPI 615, 4–20 мА, HART..." data-placeholder-en="Try: Druck DPI 615, 4–20 mA, HART..." autocomplete="off"></div>
+        <div class="category-row" id="handbook-categories">
+          <button class="category-chip active" type="button" data-category="all" data-ru="Все" data-en="All">Все</button>
+          <button class="category-chip" type="button" data-category="sensors" data-ru="Датчики" data-en="Sensors">Датчики</button>
+          <button class="category-chip" type="button" data-category="signals" data-ru="Сигналы" data-en="Signals">Сигналы</button>
+          <button class="category-chip" type="button" data-category="pressure" data-ru="Давление" data-en="Pressure">Давление</button>
+          <button class="category-chip" type="button" data-category="equipment" data-ru="Приборы" data-en="Instruments">Приборы</button>
+          <button class="category-chip" type="button" data-category="automation" data-ru="Автоматика" data-en="Automation">Автоматика</button>
+        </div>
+        <div id="handbook-count" class="result-note" aria-live="polite"></div>
+        <div id="handbook-results" class="handbook-results"></div>
+      </section>
+
       <section id="view-about" class="view hidden">
         <h2 class="section-title" data-ru="О проекте" data-en="About">О проекте</h2>
         <div class="panel">
@@ -167,6 +195,7 @@
   <nav class="bottom-nav" aria-label="Main navigation">
     <button class="nav-btn active" type="button" data-view="home">⌂<span data-ru="Главная" data-en="Home">Главная</span></button>
     <button class="nav-btn" type="button" data-view="tools">▦<span data-ru="Инструменты" data-en="Tools">Инструменты</span></button>
+    <button class="nav-btn" type="button" data-view="handbook">⌕<span data-ru="Справочник" data-en="Справочник">Справочник</span></button>
     <button class="nav-btn" type="button" data-view="about">ⓘ<span data-ru="О проекте" data-en="About">О проекте</span></button>
   </nav>
 
@@ -195,11 +224,47 @@
       }
       document.querySelectorAll("[data-view]").forEach(function(btn){btn.addEventListener("click",function(){show(btn.dataset.view);});});
       document.querySelectorAll("[data-open]").forEach(function(btn){btn.addEventListener("click",function(){show("tools");var target=btn.dataset.open==="ma"?"ma-panel":"pressure-panel";$(target).scrollIntoView({behavior:"smooth",block:"start"});});});
+      var handbookCategory="all";
+      var articles=[
+        {title:"Сигнал 4–20 мА",category:"signals",tags:"аналоговый ток, токовая петля, LRV, URV, процент шкалы",body:"Стандартный аналоговый сигнал 4–20 мА передаёт измеренное значение. 4 мА соответствует нижнему пределу диапазона (LRV), 20 мА — верхнему (URV). Обрыв цепи часто приводит к току около 0 мА; диагностические уровни зависят от настроек передатчика."},
+        {title:"Druck DPI 615",category:"equipment",tags:"калибратор, давление, измерение, источник, тестер",body:"DPI 615 — портативный калибратор давления. Применяется для проверки и калибровки приборов давления. Перед работой проверьте диапазон модуля, единицы измерения, состояние соединений и допустимое давление. Точные процедуры сверяйте с руководством конкретной модификации."},
+        {title:"Датчик давления",category:"sensors",tags:"преобразователь, давление, 4–20 мА, импульсная линия",body:"Преобразователь давления измеряет давление среды и преобразует его в выходной сигнал, часто 4–20 мА. При диагностике проверяют питание, полярность, целостность токовой петли, импульсные линии и соответствие диапазона настроенным LRV/URV."},
+        {title:"HART",category:"automation",tags:"цифровая связь, протокол, 4–20 мА, конфигурация",body:"HART — протокол цифровой связи, который накладывает цифровые данные на аналоговый сигнал 4–20 мА. Используется для настройки и диагностики совместимых полевых устройств. Требования к сопротивлению петли и подключению зависят от схемы и оборудования."},
+        {title:"Pt100 и Pt1000",category:"sensors",tags:"RTD, термосопротивление, температура, платиновый датчик",body:"Pt100 и Pt1000 — платиновые термометры сопротивления с номинальным сопротивлением 100 Ом и 1000 Ом при 0 °C соответственно. Подключение бывает двух-, трёх- и четырёхпроводным. Тип схемы должен соответствовать входу измерительного преобразователя."},
+        {title:"Единицы давления",category:"pressure",tags:"bar, MPa, kPa, PSI, кгс/см², конвертация",body:"Основные соотношения: 1 bar = 100 kPa = 0,1 MPa; 1 bar ≈ 14,5038 PSI; 1 kgf/cm² ≈ 0,980665 bar. При сравнении показаний обязательно учитывайте, абсолютное это давление или избыточное."},
+        {title:"PLC и дискретные сигналы",category:"automation",tags:"ПЛК, вход, выход, DI, DO, автоматика",body:"PLC (ПЛК) — программируемый логический контроллер. Дискретные входы DI считывают состояния датчиков и контактов, дискретные выходы DO управляют исполнительными цепями. Перед проверкой сверяйте тип модуля, напряжение и схему подключения."},
+        {title:"Исполнительный клапан",category:"equipment",tags:"регулирующий клапан, привод, позиционер, пневматика",body:"Исполнительный клапан изменяет расход среды по управляющему сигналу. В состав узла могут входить клапан, привод и позиционер. При диагностике проверяют воздух питания, управляющий сигнал, обратную связь положения и механическое состояние."}
+      ];
+      function renderHandbook(){
+        var q=$("handbook-search").value.trim().toLocaleLowerCase();
+        var filtered=articles.filter(function(a){
+          var categoryOk=handbookCategory==="all"||a.category===handbookCategory;
+          var text=(a.title+" "+a.tags+" "+a.body).toLocaleLowerCase();
+          return categoryOk&&(!q||text.indexOf(q)!==-1);
+        });
+        $("handbook-count").textContent=lang==="ru"?"Найдено статей: "+filtered.length:"Articles found: "+filtered.length;
+        $("handbook-results").innerHTML="";
+        if(!filtered.length){$("handbook-results").innerHTML='<div class="empty-state">'+(lang==="ru"?"Ничего не найдено. Попробуйте другое слово.":"No results. Try another keyword.")+'</div>';return;}
+        filtered.forEach(function(a){
+          var el=document.createElement("article");el.className="article";
+          var h=document.createElement("h3");h.textContent=a.title;
+          var p=document.createElement("p");p.textContent=a.body;
+          var tags=document.createElement("div");tags.className="tags";tags.textContent=a.tags;
+          el.appendChild(h);el.appendChild(p);el.appendChild(tags);$("handbook-results").appendChild(el);
+        });
+      }
+      $("handbook-search").addEventListener("input",renderHandbook);
+      document.querySelectorAll("[data-category]").forEach(function(btn){btn.addEventListener("click",function(){
+        handbookCategory=btn.dataset.category;
+        document.querySelectorAll("[data-category]").forEach(function(b){b.classList.toggle("active",b===btn);});
+        renderHandbook();
+      });});
       function applyLanguage(){
         document.documentElement.lang=lang;
         document.querySelectorAll("[data-ru][data-en]").forEach(function(el){el.textContent=el.getAttribute("data-"+lang);});
         $("language").textContent=lang==="ru"?"EN":"RU";
         $("language").setAttribute("aria-label",lang==="ru"?"Switch language":"Переключить язык");
+        var search=$("handbook-search"); if(search){search.placeholder=search.getAttribute("data-placeholder-"+lang);renderHandbook();}
         calculateMA(); calculatePressure();
       }
       $("language").addEventListener("click",function(){lang=lang==="ru"?"en":"ru";applyLanguage();});
@@ -254,7 +319,7 @@
         $("pressure-result").textContent=fmt(Number(raw)*factors[from]/factors[to],6)+" "+(to==="kgf"?"kgf/cm²":to==="mpa"?"MPa":to==="kpa"?"kPa":to==="psi"?"PSI":"bar");
       }
       ["pressure-value","pressure-from","pressure-to"].forEach(function(id){$(id).addEventListener("input",calculatePressure);$(id).addEventListener("change",calculatePressure);});
-      calculateMA();calculatePressure();
+      calculateMA();calculatePressure();renderHandbook();
     })();
   </script>
 </body>
