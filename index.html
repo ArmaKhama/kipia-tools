@@ -56,7 +56,27 @@
     .formula code { color:#d5eee9; font-family:ui-monospace,SFMono-Regular,Consolas,monospace; }
     .note { margin-top:18px; color:var(--muted); font-size:12px; }
     footer { margin-top:22px; color:var(--muted); font-size:12px; text-align:center; }
-    @media (max-width:640px) { .wrap{padding-top:22px}.grid{grid-template-columns:1fr}.card{padding:18px}.card-head{flex-direction:column} }
+    @media (max-width:640px) {
+      .wrap{padding-top:22px}
+      .grid{grid-template-columns:1fr}
+      .card{padding:18px}
+      .card-head{flex-direction:column}
+      header{align-items:center;gap:10px;margin-bottom:28px}
+      .brand{gap:9px;font-size:15px;min-width:0}
+      .logo{width:38px;height:38px;flex:0 0 38px}
+      .version{font-size:11px;padding:5px 7px}
+      .language-toggle{min-width:48px;padding:8px 10px}
+      h1{font-size:clamp(30px,8.2vw,42px);letter-spacing:-1.1px;overflow-wrap:anywhere}
+      .lead{font-size:15px;line-height:1.6}
+      .result-top{align-items:flex-start;flex-wrap:wrap}
+      .big{overflow-wrap:anywhere}
+    }
+    @media (max-width:390px) {
+      header{flex-wrap:wrap}
+      header>div:last-child{margin-left:auto}
+      .version{display:none}
+      .card{padding:16px}
+    }
   </style>
 </head>
 <body>
@@ -404,6 +424,23 @@ calculatePressure();
     localStorage.setItem("kipia-tools-language",lang);
     applyLanguage();
   });
+
+  // Keep dynamically updated calculator results and validation messages in the selected language.
+  const textObserver = new MutationObserver(records => {
+    records.forEach(record => {
+      if (record.type === "characterData") translateNode(record.target);
+      record.addedNodes && record.addedNodes.forEach(node => {
+        if (node.nodeType === Node.TEXT_NODE) translateNode(node);
+        else if (node.nodeType === Node.ELEMENT_NODE) {
+          const walker = document.createTreeWalker(node,NodeFilter.SHOW_TEXT);
+          const addedText = [];
+          while (walker.nextNode()) addedText.push(walker.currentNode);
+          addedText.forEach(translateNode);
+        }
+      });
+    });
+  });
+  textObserver.observe(document.body,{subtree:true,childList:true,characterData:true});
   applyLanguage();
 })();
 </script>
