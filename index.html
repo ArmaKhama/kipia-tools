@@ -3,26 +3,6 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <script>
-  /* One-time recovery from an older installed PWA service worker/cache. */
-  (() => {
-    if (!("serviceWorker" in navigator)) return;
-    const params = new URLSearchParams(location.search);
-    if (params.has("swfix")) return;
-    navigator.serviceWorker.getRegistrations().then(async registrations => {
-      if (!registrations.length) return;
-      await Promise.all(registrations.map(registration => registration.unregister()));
-      if ("caches" in window) {
-        const keys = await caches.keys();
-        await Promise.all(keys.filter(key => key.startsWith("kipia-tools-")).map(key => caches.delete(key)));
-      }
-      if (navigator.serviceWorker.controller) {
-        params.set("swfix", "1");
-        location.replace(location.pathname + "?" + params.toString() + location.hash);
-      }
-    }).catch(error => console.warn("PWA recovery:", error));
-  })();
-  </script>
   <meta name="description" content="Бесплатные инструменты для специалистов КИПиА. Калькулятор аналогового сигнала 4–20 мА.">
   <meta name="theme-color" content="#0b1220">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -546,7 +526,24 @@ calculatePressure();
 })();
 </script>
 
-
+<script>
+/* Remove the previous offline cache: it can serve an incomplete or stale page. */
+(() => {
+  if (!("serviceWorker" in navigator)) return;
+  window.addEventListener("load", async () => {
+    try {
+      const registration = await navigator.serviceWorker.getRegistration(location.href);
+      if (registration) await registration.unregister();
+      if ("caches" in window) {
+        const keys = await caches.keys();
+        await Promise.all(keys.filter(key => key.startsWith("kipia-tools-")).map(key => caches.delete(key)));
+      }
+    } catch (error) {
+      console.warn("KIPiA Tools cache cleanup:", error);
+    }
+  }, { once: true });
+})();
+</script>
 
 <script>
 (() => {
