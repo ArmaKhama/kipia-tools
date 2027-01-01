@@ -74,7 +74,7 @@
     .category-chip{border:1px solid var(--line);border-radius:999px;background:#101b2b;color:var(--muted);padding:8px 12px;font-size:13px}
     .category-chip.active{background:var(--accent2);border-color:var(--accent);color:#b9f1e7}
     .empty-state{padding:22px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:16px}
-    .footer{text-align:center;color:#72869d;font-size:12px;padding:28px 0 4px}
+    .pull-refresh{position:fixed;z-index:30;top:calc(8px + env(safe-area-inset-top));left:50%;transform:translate(-50%,-150%);opacity:0;pointer-events:none;padding:9px 16px;border:1px solid #3b586b;border-radius:999px;background:#102234;color:#c9f8ef;font-size:13px;font-weight:750;box-shadow:0 8px 26px #0005;transition:transform .16s ease,opacity .16s ease;white-space:nowrap}.pull-refresh.visible{opacity:1}.pull-refresh.ready{background:#164b4a;border-color:#58c2b2;color:#e5fff9}\n    .footer{text-align:center;color:#72869d;font-size:12px;padding:28px 0 4px}
     @media(max-width:620px){.shell{width:min(100% - 28px,920px);padding-top:12px}.tool-grid{grid-template-columns:1fr}.tool-card{min-height:88px;padding:14px}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.hero{padding-top:4px}header{padding-bottom:22px}.version{display:inline-flex;align-items:center;font-size:12px;padding:8px 10px;white-space:nowrap}.panel{margin-top:16px}}
     @media(min-width:760px){.hero{padding-top:24px;padding-bottom:38px}.tool-grid{gap:18px}}
   </style>
@@ -94,11 +94,11 @@
     }
   </script>
 </head>
-<body>
+<body>\n  <div class="pull-refresh" id="pull-refresh" aria-live="polite">↓ Потяните для обновления</div>
   <div class="shell">
     <header>
       <div class="brand"><div class="brand-mark" aria-hidden="true">K</div><span>KIPiA Tools</span></div>
-      <div class="head-actions"><span class="version" aria-label="App version">v2.4</span><button class="lang" id="language" type="button" aria-label="Switch language">EN</button></div>
+      <div class="head-actions"><span class="version" aria-label="App version">v2.5</span><button class="lang" id="language" type="button" aria-label="Switch language">EN</button></div>
     </header>
 
     <main>
@@ -179,7 +179,7 @@
       <section id="view-about" class="view hidden">
         <h2 class="section-title" data-ru="О проекте" data-en="About">О проекте</h2>
         <div class="panel">
-          <h2>KIPiA Tools 2.4</h2>
+          <h2>KIPiA Tools 2.5</h2>
           <p class="sub" data-ru="Небольшой независимый набор инструментов для повседневной работы с контрольно-измерительными приборами и автоматикой." data-en="A small independent toolkit for everyday instrumentation and automation work.">Небольшой независимый набор инструментов для повседневной работы с контрольно-измерительными приборами и автоматикой.</p>
           <ul class="about-list">
             <li data-ru="Работает на iPhone, Android и компьютерах." data-en="Works on iPhone, Android and desktop.">Работает на iPhone, Android и компьютерах.</li>
@@ -324,5 +324,5 @@
       calculateMA();calculatePressure();renderHandbook();
     })();
   </script>
-</body>
+<script>(function(){var el=document.getElementById("pull-refresh");if(!el)return;var y=0,d=0,active=false,limit=82;function show(){el.classList.add("visible");el.classList.toggle("ready",d>=limit);el.textContent=d>=limit?"↑ Отпустите для обновления":"↓ Потяните для обновления";}document.addEventListener("touchstart",function(e){if(e.touches.length!==1||window.scrollY>2)return;y=e.touches[0].clientY;d=0;active=true;},{passive:true});document.addEventListener("touchmove",function(e){if(!active||e.touches.length!==1)return;var n=e.touches[0].clientY-y;if(n<=0){d=0;el.classList.remove("visible");return;}if(window.scrollY>2){active=false;el.classList.remove("visible");return;}d=Math.min(n,125);if(d>8){e.preventDefault();show();el.style.top="calc(8px + env(safe-area-inset-top) + "+Math.min(d*.45,55)+"px)";}},{passive:false});function end(){if(!active)return;active=false;var go=d>=limit;d=0;el.style.top="";if(go){el.textContent="Обновляем…";el.classList.add("visible","ready");window.location.reload();}else el.classList.remove("visible","ready");}document.addEventListener("touchend",end,{passive:true});document.addEventListener("touchcancel",end,{passive:true});})();</script></body>
 </html>
